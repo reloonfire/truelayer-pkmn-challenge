@@ -35,7 +35,7 @@ describe('Pokemon API (e2e)', () => {
 
     it('should return 404 for an unknown pokemon', () => {
       return request(app.getHttpServer())
-        .get('/pokemon/unknown-monster-12345')
+        .get('/pokemon/unknownpokemon')
         .expect(404);
     });
   });
@@ -55,7 +55,7 @@ describe('Pokemon API (e2e)', () => {
 
     it('should return 404 for an unknown pokemon', () => {
       return request(app.getHttpServer())
-        .get('/pokemon/unknown-monster-12345/translated')
+        .get('/pokemon/unknownpokemon/translated')
         .expect(404);
     });
   });

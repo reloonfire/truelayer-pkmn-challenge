@@ -2,6 +2,7 @@ import { Controller, Get, Param, NotFoundException } from '@nestjs/common';
 import { GetPokemonUseCase } from '../../application/use-cases/get-pokemon.use-case';
 import { GetTranslatedPokemonUseCase } from '../../application/use-cases/get-translated-pokemon.use-case';
 import { PokemonResponseDto } from '../dto/pokemon-response.dto';
+import { PokemonNamePipe } from '../pipes/pokemon-name.pipe';
 
 @Controller('pokemon')
 export class PokemonController {
@@ -11,7 +12,9 @@ export class PokemonController {
   ) {}
 
   @Get(':name')
-  async getPokemon(@Param('name') name: string): Promise<PokemonResponseDto> {
+  async getPokemon(
+    @Param('name', PokemonNamePipe) name: string,
+  ): Promise<PokemonResponseDto> {
     try {
       const pokemon = await this.getPokemonUseCase.execute(name);
       return new PokemonResponseDto(
@@ -30,7 +33,7 @@ export class PokemonController {
 
   @Get(':name/translated')
   async getTranslatedPokemon(
-    @Param('name') name: string,
+    @Param('name', PokemonNamePipe) name: string,
   ): Promise<PokemonResponseDto> {
     try {
       const pokemon = await this.getTranslatedPokemonUseCase.execute(name);

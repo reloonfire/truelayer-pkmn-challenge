@@ -1,0 +1,15 @@
+name: CI
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build test image
+        run: docker compose build test
+      - name: Run linter
+        run: docker compose run --rm test yarn lint
+      - name: Run unit tests
+        run: docker compose run --rm test
+      - name: Run e2e tests
+        run: docker compose run --rm test yarn test:e2e

@@ -18,12 +18,17 @@ CMD ["yarn", "test"]
 
 FROM node:22-alpine AS runner
 
+RUN addgroup -S app && adduser -S app -G app
+
 WORKDIR /app
 
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile --production
 
-COPY --from=build /app/dist ./dist
+COPY --from=build --chown=app:app /app/dist ./dist
+
+USER app
 
 EXPOSE 3000
+
 CMD ["node", "dist/main.js"]
