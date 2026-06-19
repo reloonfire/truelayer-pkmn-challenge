@@ -20,17 +20,17 @@ make start       # docker compose up — server on http://localhost:3000
 
 ## All commands
 
-| `make` target | What it does |
-|---|---|
-| `start` | Start production server on `:3000` |
-| `build` | Compile TypeScript |
-| `test` | Run 22 unit tests |
-| `test-e2e` | Run 4 integration tests |
-| `test-cov` | Run tests with coverage report |
-| `test-watch` | Run tests in watch mode |
-| `lint` | Lint all source files |
-| `format` | Format with Prettier |
-| `clean` | Remove `dist/` and `coverage/` |
+| `make` target | What it does                       |
+| ------------- | ---------------------------------- |
+| `start`       | Start production server on `:3000` |
+| `build`       | Compile TypeScript                 |
+| `test`        | Run 22 unit tests                  |
+| `test-e2e`    | Run 4 integration tests            |
+| `test-cov`    | Run tests with coverage report     |
+| `test-watch`  | Run tests in watch mode            |
+| `lint`        | Lint all source files              |
+| `format`      | Format with Prettier               |
+| `clean`       | Remove `dist/` and `coverage/`     |
 
 Run any target directly without `make`:
 
@@ -75,47 +75,3 @@ curl http://localhost:3000/pokemon/charizard/translated
 curl http://localhost:3000/pokemon/unknown
 # {"message":"Pokemon 'unknown' not found","statusCode":404}
 ```
-
-## Production considerations
-
-If this were going to production, here's what would change:
-
-### Caching
-
-The PokeAPI data is static — a Pokemon's species data never changes. A cache (Redis or in-memory with TTL) would eliminate redundant upstream calls. The FunTranslations API has a 5 req/min rate limit, making caching essential for reliability at scale.
-
-### Resilience
-
-- **Circuit breaker** for external API calls — if PokeAPI or FunTranslations is down, fail fast instead of exhausting timeouts
-- **Retry with exponential backoff** for transient failures (rate limits, network glitches)
-- **Bulkhead / connection pooling** to isolate external call resource usage
-
-### Observability
-
-- Structured logging (JSON) with correlation IDs
-- Metrics: request latency, error rates, upstream API response times
-- Health check endpoint (`GET /health`) verifying upstream connectivity
-- Distributed tracing across service boundaries
-
-### Rate limiting & auth
-
-- Application-level rate limiting per client/IP to protect against abuse
-- API key validation if the service is internal-facing
-
-### Testing
-
-- Contract tests for external API integrations
-- Load/stress tests to validate caching and resilience patterns
-- Snapshot tests for response schemas to catch unintended changes
-
-### CI/CD
-
-- Automated pipeline: lint → unit test → build → e2e test → docker build → deploy
-- Docker image tagged with commit SHA, deployed via rolling update or blue/green
-
-### Security
-
-- Input validation/sanitization on the `name` parameter
-- Dependency scanning (Snyk / Dependabot)
-- Non-root user in the Dockerfile
-- Read-only filesystem at runtime
